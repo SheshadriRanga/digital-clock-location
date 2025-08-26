@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Digital Clock with Location</title>
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: black;
+            color: white;
+            font-family: 'Arial', sans-serif;
+            flex-direction: column;
+        }
+        
+        .clock {
+            background: #222;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 0 20px cyan;
+            text-align: center;
+            position: relative;
+        }
+        
+        h1 {
+            font-size: 60px;
+            letter-spacing: 2px;
+        }
+
+        h2 {
+            font-size: 25px;
+            margin-top: 10px;
+            color: #00ffcc;
+        }
+
+        .location {
+            position: absolute;
+            top: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 16px;
+            color: #ffcc00;
+            text-align: center;
+            width: 100%;
+        }
+
+        .location span {
+            margin-left: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="clock">
+        <div class="location">🌍 <span id="location">Detecting...</span></div>
+        <h1 id="time">00:00:00 AM</h1>
+        <h2 id="date">Loading date...</h2>
+    </div>
+
+    <script>
+        // Digital Clock
+        function showTime() {
+            let date = new Date();
+            let h = date.getHours();
+            let m = date.getMinutes();
+            let s = date.getSeconds();
+            let session = "AM";
+
+            if (h == 0) {
+                h = 12;
+            } else if (h > 12) {
+                h = h - 12;
+                session = "PM";
+            }
+
+            h = (h < 10) ? "0" + h : h;
+            m = (m < 10) ? "0" + m : m;
+            s = (s < 10) ? "0" + s : s;
+
+            document.getElementById("time").innerText = `${h}:${m}:${s} ${session}`;
+
+            let options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            let today = date.toLocaleDateString("en-US", options);
+            document.getElementById("date").innerText = today;
+        }
+
+        setInterval(showTime, 1000);
+        showTime();
+
+        // 🌍 Get Location (More accurate with GPS permission)
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                function(position) {
+                    let lat = position.coords.latitude;
+                    let lon = position.coords.longitude;
+
+                    // Use OpenStreetMap Reverse Geocoding
+                    fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}`)
+                        .then(res => res.json())
+                        .then(data => {
+                            document.getElementById("location").innerText = data.display_name;
+                        })
+                        .catch(() => {
+                            document.getElementById("location").innerText = "Location unavailable";
+                        });
+                },
+                function(error) {
+                    document.getElementById("location").innerText = "Permission denied";
+                }
+            );
+        } else {
+            document.getElementById("location").innerText = "Geolocation not supported";
+        }
+    </script>
+</body>
+</html>
